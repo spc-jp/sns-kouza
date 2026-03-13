@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SNSはじめてみっけ！</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --clay-white: #f0ece8;
+    --clay-bg: #e8e4df;
+    --pink:   #f48fb1;
+    --green:  #81c784;
+    --blue:   #64b5f6;
+    --yellow: #ffca28;
+    --purple: #ce93d8;
+    --orange: #ffb74d;
+    --teal:   #4db6ac;
+    --red:    #ef9a9a;
+    --text:   #3d2b1f;
+    --muted:  #7a6055;
+    --shadow-up:   8px 8px 16px #c8c3be, -6px -6px 14px #ffffff;
+    --shadow-in:   inset 4px 4px 10px #c8c3be, inset -4px -4px 10px #ffffff;
+    --shadow-card: 6px 6px 14px #c8c3be, -4px -4px 10px #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    background: var(--clay-bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  /* ヘッダー */
+  .header {
+    background: var(--clay-white);
+    box-shadow: 0 4px 16px #c8c3be;
+    padding: 20px 16px 16px;
+    text-align: center;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-title {
+    font-size: clamp(22px, 6vw, 30px);
+    font-weight: 900;
+    color: var(--text);
+    letter-spacing: 0.05em;
+    line-height: 1.2;
+  }
+  .header-title span { color: #0179E8; }
+  .header-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* ステージバー */
+  .stage-bar {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px;
+    flex-wrap: wrap;
+  }
+  .stage-dot {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--clay-white);
+    box-shadow: var(--shadow-up);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .stage-dot.active {
+    background: #0179E8;
+    color: white;
+    box-shadow: 4px 4px 10px #a0b8d8, -2px -2px 8px #ffffff;
+    transform: scale(1.15);
+  }
+  .stage-dot.done {
+    background: var(--green);
+    color: white;
+  }
+
+  /* メインエリア */
+  .main { padding: 0 16px; max-width: 600px; margin: 0 auto; }
+
+  /* カード */
+  .card {
+    background: var(--clay-white);
+    border-radius: 28px;
+    box-shadow: var(--shadow-card);
+    padding: 28px 22px;
+    margin-bottom: 20px;
+  }
+
+  /* ステージタイトル */
+  .stage-header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 20px;
+  }
+  .stage-icon {
+    width: 56px; height: 56px;
+    border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    box-shadow: var(--shadow-up);
+    flex-shrink: 0;
+  }
+  .stage-title-wrap h2 {
+    font-size: clamp(17px, 4.5vw, 21px);
+    font-weight: 900;
+    line-height: 1.3;
+  }
+  .stage-title-wrap p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  /* クイズ */
+  .quiz-q {
+    font-size: clamp(15px, 4vw, 18px);
+    font-weight: 700;
+    line-height: 1.6;
+    background: var(--clay-bg);
+    border-radius: 18px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow-in);
+    margin-bottom: 18px;
+  }
+  .quiz-options { display: flex; flex-direction: column; gap: 12px; }
+  .quiz-btn {
+    background: var(--clay-white);
+    border: none; border-radius: 18px;
+    padding: 14px 18px;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: clamp(14px, 3.8vw, 16px);
+    font-weight: 700;
+    color: var(--text);
+    box-shadow: var(--shadow-up);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    line-height: 1.5;
+  }
+  .quiz-btn:active { box-shadow: var(--shadow-in); transform: scale(0.98); }
+  .quiz-btn.correct { background: #c8f7d4; color: #1b5e20; box-shadow: 3px 3px 10px #a8d8b0; }
+  .quiz-btn.wrong   { background: #fde0de; color: #b71c1c; box-shadow: 3px 3px 10px #f0c0bc; }
+  .quiz-result {
+    margin-top: 16px;
+    border-radius: 18px;
+    padding: 14px 18px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.6;
+    display: none;
+  }
+  .quiz-result.show { display: block; }
+  .quiz-result.ok { background: #c8f7d4; color: #1b5e20; }
+  .quiz-result.ng { background: #fde0de; color: #b71c1c; }
+
+  /* スコア */
+  .score-bar {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin: 10px 0 20px;
+  }
+  .score-star {
+    font-size: 22px;
+    filter: grayscale(1) opacity(0.3);
+    transition: all 0.3s;
+  }
+  .score-star.lit { filter: none; }
+
+  /* 投稿ジェネレーター */
+  .gen-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+    margin-top: 14px;
+  }
+  .gen-input {
+    width: 100%;
+    background: var(--clay-bg);
+    border: none;
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    box-shadow: var(--shadow-in);
+    outline: none;
+  }
+  .gen-input:focus { box-shadow: var(--shadow-in), 0 0 0 3px #64b5f680; }
+  .gen-select {
+    width: 100%;
+    background: var(--clay-bg);
+    border: none;
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    box-shadow: var(--shadow-in);
+    outline: none;
+    appearance: none;
+    cursor: pointer;
+  }
+  .gen-output {
+    background: #e8f4ff;
+    border-radius: 18px;
+    padding: 18px 20px;
+    font-size: 15px;
+    line-height: 1.9;
+    font-weight: 700;
+    color: #1a3a5c;
+    margin-top: 18px;
+    min-height: 80px;
+    box-shadow: inset 3px 3px 8px #c4d8ee;
+    display: none;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .gen-output.show { display: block; }
+  .copy-notice {
+    text-align: center; font-size: 13px; color: var(--muted);
+    margin-top: 8px; display: none;
+  }
+  .copy-notice.show { display: block; }
+
+  /* 写真コツ */
+  .tips-list { display: flex; flex-direction: column; gap: 14px; }
+  .tip-item {
+    display: flex; gap: 14px; align-items: flex-start;
+    background: var(--clay-bg);
+    border-radius: 18px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow-in);
+  }
+  .tip-emoji { font-size: 32px; flex-shrink: 0; line-height: 1; }
+  .tip-text h3 { font-size: 15px; font-weight: 900; margin-bottom: 4px; }
+  .tip-text p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* ○×クイズ */
+  .manner-q {
+    font-size: clamp(15px, 4vw, 17px);
+    font-weight: 700;
+    line-height: 1.7;
+    text-align: center;
+    padding: 16px 12px;
+    background: var(--clay-bg);
+    border-radius: 18px;
+    box-shadow: var(--shadow-in);
+    margin-bottom: 20px;
+  }
+  .ox-btns { display: flex; gap: 16px; justify-content: center; }
+  .ox-btn {
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    border: none;
+    font-size: 48px;
+    cursor: pointer;
+    box-shadow: var(--shadow-up);
+    background: var(--clay-white);
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ox-btn:active { box-shadow: var(--shadow-in); transform: scale(0.95); }
+  .ox-btn.o { color: #e53935; }
+  .ox-btn.x { color: #1e88e5; }
+
+  /* 診断 */
+  .diag-q {
+    font-size: clamp(15px, 4vw, 17px);
+    font-weight: 700;
+    line-height: 1.6;
+    margin-bottom: 14px;
+    padding: 14px 18px;
+    background: var(--clay-bg);
+    border-radius: 18px;
+    box-shadow: var(--shadow-in);
+  }
+  .diag-options { display: flex; flex-direction: column; gap: 10px; }
+  .diag-btn {
+    background: var(--clay-white);
+    border: none; border-radius: 16px;
+    padding: 13px 16px;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: clamp(14px, 3.8vw, 16px);
+    font-weight: 700;
+    color: var(--text);
+    box-shadow: var(--shadow-up);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    line-height: 1.5;
+  }
+  .diag-btn:active { box-shadow: var(--shadow-in); }
+  .diag-btn.selected { background: #dceeff; color: #0d47a1; box-shadow: var(--shadow-in); }
+  .diag-result-card {
+    background: linear-gradient(135deg, #e8f4ff 0%, #f0e8ff 100%);
+    border-radius: 24px;
+    padding: 28px 22px;
+    text-align: center;
+    box-shadow: var(--shadow-card);
+    display: none;
+  }
+  .diag-result-card.show { display: block; }
+  .diag-type { font-size: 28px; font-weight: 900; color: #225AD3; margin: 12px 0 8px; }
+  .diag-desc { font-size: 14px; color: var(--muted); line-height: 1.8; margin-bottom: 16px; }
+  .diag-snsList { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .sns-chip {
+    background: var(--clay-white);
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-size: 14px; font-weight: 700;
+    box-shadow: var(--shadow-up);
+  }
+
+  /* プライマリボタン */
+  .btn-primary {
+    display: block; width: 100%;
+    background: linear-gradient(135deg, #0179E8, #225AD3);
+    color: white; border: none;
+    border-radius: 999px;
+    padding: 16px 24px;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: clamp(15px, 4vw, 18px);
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 4px 4px 14px #90b8e8, -2px -2px 8px #ffffff;
+    margin-top: 18px;
+    transition: all 0.15s;
+    letter-spacing: 0.05em;
+  }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-secondary {
+    display: block; width: 100%;
+    background: var(--clay-white);
+    color: var(--muted); border: none;
+    border-radius: 999px;
+    padding: 14px 24px;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 15px; font-weight: 700;
+    cursor: pointer;
+    box-shadow: var(--shadow-up);
+    margin-top: 10px;
+    transition: all 0.15s;
+  }
+  .btn-secondary:active { box-shadow: var(--shadow-in); }
+
+  /* 完了バッジ */
+  .clear-badge {
+    text-align: center;
+    background: #fff9c4;
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 4px 4px 12px #e0d890, -3px -3px 8px #ffffff;
+    margin-top: 20px;
+    display: none;
+  }
+  .clear-badge.show { display: block; }
+  .clear-badge .emoji { font-size: 40px; }
+  .clear-badge p { font-size: 15px; font-weight: 700; color: #5d4b00; margin-top: 8px; line-height: 1.6; }
+
+  /* ウェルカム画面 */
+  .welcome {
+    text-align: center;
+    padding: 30px 0 10px;
+  }
+  .welcome-emoji { font-size: 70px; line-height: 1; margin-bottom: 16px; }
+  .welcome-title {
+    font-size: clamp(24px, 7vw, 34px);
+    font-weight: 900;
+    line-height: 1.3;
+    margin-bottom: 12px;
+  }
+  .welcome-title span { color: #0179E8; }
+  .welcome-desc {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.9;
+    margin-bottom: 24px;
+  }
+  .welcome-stages {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .ws-item {
+    background: var(--clay-white);
+    border-radius: 20px;
+    padding: 16px 12px;
+    box-shadow: var(--shadow-card);
+    text-align: center;
+  }
+  .ws-item .e { font-size: 28px; margin-bottom: 6px; }
+  .ws-item .n { font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 2px; }
+  .ws-item .t { font-size: 14px; font-weight: 900; }
+
+  .hidden { display: none !important; }
+
+  /* カウンター */
+  .q-counter { font-size: 13px; color: var(--muted); text-align: right; margin-bottom: 10px; }
+
+  /* アニメーション */
+  @keyframes pop {
+    0% { transform: scale(0.7); opacity: 0; }
+    70% { transform: scale(1.06); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .pop { animation: pop 0.35s ease; }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+  .shake { animation: shake 0.3s ease; }
+</style>
+</head>
+<body>
+
+<!-- ヘッダー -->
+<div class="header">
+  <div class="header-title">📱 <span>SNS</span>はじめてみっけ！</div>
+  <div class="header-sub">楽しく学べる・50代〜70代向けSNS入門</div>
+</div>
+
+<!-- ステージバー -->
+<div class="stage-bar" id="stageBar" style="display:none">
+  <div class="stage-dot" id="dot0" onclick="goStage(0)">🏠</div>
+  <div class="stage-dot" id="dot1" onclick="goStage(1)">1</div>
+  <div class="stage-dot" id="dot2" onclick="goStage(2)">2</div>
+  <div class="stage-dot" id="dot3" onclick="goStage(3)">3</div>
+  <div class="stage-dot" id="dot4" onclick="goStage(4)">4</div>
+  <div class="stage-dot" id="dot5" onclick="goStage(5)">5</div>
+</div>
+
+<div class="main">
+
+<!-- ウェルカム -->
+<div id="page-welcome">
+  <div class="card welcome">
+    <div class="welcome-emoji">📱</div>
+    <div class="welcome-title">SNSって<br><span>楽しそう！</span><br>でも怖い？</div>
+    <div class="welcome-desc">
+      大丈夫です！<br>
+      このアプリで<strong>5つのステップ</strong>を<br>
+      ゆっくり体験しましょう🌸
+    </div>
+
+    <div class="welcome-stages">
+      <div class="ws-item">
+        <div class="e">🎯</div>
+        <div class="n">STEP 1</div>
+        <div class="t">SNSってなに？</div>
+      </div>
+      <div class="ws-item">
+        <div class="e">✏️</div>
+        <div class="n">STEP 2</div>
+        <div class="t">投稿文をつくろう</div>
+      </div>
+      <div class="ws-item">
+        <div class="e">📷</div>
+        <div class="n">STEP 3</div>
+        <div class="t">写真のコツ</div>
+      </div>
+      <div class="ws-item">
+        <div class="e">🛡️</div>
+        <div class="n">STEP 4</div>
+        <div class="t">マナー○×クイズ</div>
+      </div>
+    </div>
+    <div class="ws-item" style="margin-bottom:8px">
+      <div class="e">🔮</div>
+      <div class="n">STEP 5</div>
+      <div class="t">あなたのSNS診断！</div>
+    </div>
+
+    <button class="btn-primary" onclick="startApp()">
+      🌟 さあ、はじめよう！
+    </button>
+  </div>
+</div>
+
+<!-- STEP 1: SNSクイズ -->
+<div id="page-1" class="hidden">
+  <div class="card">
+    <div class="stage-header">
+      <div class="stage-icon" style="background:#e8f4ff">🎯</div>
+      <div class="stage-title-wrap">
+        <h2>SNSってなに？</h2>
+        <p>まずは楽しくクイズで確認！</p>
+      </div>
+    </div>
+
+    <div class="score-bar" id="q1-stars"></div>
+    <div class="q-counter" id="q1-counter"></div>
+
+    <div id="q1-area"></div>
+
+    <div class="clear-badge" id="q1-clear">
+      <div class="emoji">🎉</div>
+      <p>ステージ１クリア！<br>SNSの基本はバッチリです✨</p>
+      <button class="btn-primary" onclick="goStage(2)">次へ進む →</button>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 2: 投稿文ジェネレーター -->
+<div id="page-2" class="hidden">
+  <div class="card">
+    <div class="stage-header">
+      <div class="stage-icon" style="background:#fff8e1">✏️</div>
+      <div class="stage-title-wrap">
+        <h2>投稿文をつくろう</h2>
+        <p>穴を埋めるだけで完成！</p>
+      </div>
+    </div>
+
+    <p style="font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:16px;">
+      「何を書けばいいかわからない…」<br>
+      そんな方のために、<strong>穴埋め式</strong>でかんたん投稿文が作れます😊
+    </p>
+
+    <div class="gen-label">📌 テーマを選んでください</div>
+    <select class="gen-select" id="gen-theme" onchange="updateTemplate()">
+      <option value="">▼ テーマを選ぶ</option>
+      <option value="food">🍽️ 食べ物・料理</option>
+      <option value="walk">🌿 お散歩・おでかけ</option>
+      <option value="hobby">🎨 趣味・手づくり</option>
+      <option value="season">🌸 季節・天気</option>
+      <option value="greeting">☀️ 朝のあいさつ</option>
+    </select>
+
+    <div id="gen-fields"></div>
+
+    <button class="btn-primary" id="gen-make-btn" onclick="generatePost()" style="display:none">
+      ✨ 投稿文をつくる！
+    </button>
+
+    <div class="gen-output" id="gen-output"></div>
+    <div class="copy-notice" id="copy-notice">📋 コピーしてSNSに貼り付けてみよう！</div>
+
+    <button class="btn-secondary" id="gen-copy-btn" onclick="copyPost()" style="display:none">
+      📋 コピーする
+    </button>
+
+    <div class="clear-badge" id="q2-clear">
+      <div class="emoji">✏️</div>
+      <p>投稿文が完成しました！<br>SNSに貼り付けてみてください🌸</p>
+      <button class="btn-primary" onclick="goStage(3)">次へ進む →</button>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 3: 写真のコツ -->
+<div id="page-3" class="hidden">
+  <div class="card">
+    <div class="stage-header">
+      <div class="stage-icon" style="background:#f3e5f5">📷</div>
+      <div class="stage-title-wrap">
+        <h2>写真のコツ</h2>
+        <p>これだけ知っていれば大丈夫！</p>
+      </div>
+    </div>
+
+    <div class="tips-list">
+      <div class="tip-item">
+        <div class="tip-emoji">☀️</div>
+        <div class="tip-text">
+          <h3>光は「窓のそば」で撮ろう</h3>
+          <p>室内でも窓の近くなら明るく撮れます。暗い部屋よりも格段にきれいです。</p>
+        </div>
+      </div>
+      <div class="tip-item">
+        <div class="tip-emoji">🔲</div>
+        <div class="tip-text">
+          <h3>「縦」より「横」の写真が見やすい</h3>
+          <p>料理や風景は横向きで撮ると落ち着いた印象に。Instagramは縦でもOK！</p>
+        </div>
+      </div>
+      <div class="tip-item">
+        <div class="tip-emoji">🧹</div>
+        <div class="tip-text">
+          <h3>背景をスッキリさせる</h3>
+          <p>ごちゃごちゃした背景はNG。白い壁や木のテーブルの前で撮るとおしゃれです。</p>
+        </div>
+      </div>
+      <div class="tip-item">
+        <div class="tip-emoji">🎯</div>
+        <div class="tip-text">
+          <h3>主役を「真ん中よりちょっとずらす」</h3>
+          <p>写したいものを画面の中心より少しずらすと、プロっぽい構図になります。</p>
+        </div>
+      </div>
+      <div class="tip-item">
+        <div class="tip-emoji">🔍</div>
+        <div class="tip-text">
+          <h3>ズームより「近づく」ほうがきれい</h3>
+          <p>スマホのズームはぼやけやすいです。体を近づけて撮るほうがくっきり撮れます。</p>
+        </div>
+      </div>
+      <div class="tip-item">
+        <div class="tip-emoji">📸</div>
+        <div class="tip-text">
+          <h3>同じものを3〜5枚撮る</h3>
+          <p>一番よく撮れた1枚を使えばOK。プロも何枚も撮って選んでいます。</p>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="clearStage(3)">
+      📷 写真のコツを覚えた！次へ →
+    </button>
+  </div>
+</div>
+
+<!-- STEP 4: マナー○×クイズ -->
+<div id="page-4" class="hidden">
+  <div class="card">
+    <div class="stage-header">
+      <div class="stage-icon" style="background:#e8f5e9">🛡️</div>
+      <div class="stage-title-wrap">
+        <h2>マナー○×クイズ</h2>
+        <p>安心してSNSを使うために！</p>
+      </div>
+    </div>
+
+    <div class="score-bar" id="q4-stars"></div>
+    <div class="q-counter" id="q4-counter"></div>
+
+    <div id="q4-area"></div>
+
+    <div class="clear-badge" id="q4-clear">
+      <div class="emoji">🛡️</div>
+      <p>マナーバッチリです！<br>安心してSNSを楽しめますね😊</p>
+      <button class="btn-primary" onclick="goStage(5)">いよいよ診断へ →</button>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 5: SNS診断 -->
+<div id="page-5" class="hidden">
+  <div class="card">
+    <div class="stage-header">
+      <div class="stage-icon" style="background:#fce4ec">🔮</div>
+      <div class="stage-title-wrap">
+        <h2>あなたのSNS診断！</h2>
+        <p>向いているSNSがわかります</p>
+      </div>
+    </div>
+
+    <div id="diag-area"></div>
+
+    <div class="diag-result-card" id="diag-result">
+      <div style="font-size:50px" id="diag-result-emoji"></div>
+      <div class="diag-type" id="diag-result-type"></div>
+      <div class="diag-desc" id="diag-result-desc"></div>
+      <div style="font-size:14px;font-weight:700;margin-bottom:10px;color:var(--muted)">向いているSNS</div>
+      <div class="diag-snsList" id="diag-result-sns"></div>
+      <div style="font-size:14px;color:var(--muted);margin-top:16px;line-height:1.8" id="diag-result-tip"></div>
+
+      <button class="btn-primary" onclick="showFinal()">
+        🎊 全部クリア！まとめを見る
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ゴール画面 -->
+<div id="page-goal" class="hidden">
+  <div class="card" style="text-align:center">
+    <div style="font-size:60px;margin-bottom:16px">🎊</div>
+    <div style="font-size:24px;font-weight:900;margin-bottom:12px;color:#225AD3">
+      全ステージ完了！<br>おめでとうございます！
+    </div>
+    <div style="font-size:15px;color:var(--muted);line-height:1.9;margin-bottom:24px">
+      5つのステップを全部体験しました。<br>
+      今日から、あなたもSNSデビューです📱✨<br><br>
+      「上手くやろう」より<br>
+      「楽しくやろう」が一番大事。<br>
+      あなたの投稿、きっと誰かが喜んでくれます🌸
+    </div>
+
+    <div style="background:var(--clay-bg);border-radius:20px;padding:20px;box-shadow:var(--shadow-in);margin-bottom:20px">
+      <div style="font-size:14px;font-weight:900;color:var(--muted);margin-bottom:12px">今日の合言葉 💬</div>
+      <div style="font-size:17px;font-weight:900;line-height:1.8;color:#225AD3">
+        「下手でいい。<br>続けることが一番のコツ。」
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="resetApp()">
+      🔄 もう一度やってみる
+    </button>
+    <button class="btn-secondary" onclick="goStage(2)">
+      ✏️ 投稿文をもう一度つくる
+    </button>
+  </div>
+</div>
+
+</div><!-- .main -->
+
+<script>
+// ======== データ ========
+const q1Data = [
+  {
+    q: "「SNS」のSはなんの略でしょう？",
+    choices: ["Software（ソフトウェア）", "Social（社会的な）", "Simple（シンプル）", "Smart（スマートな）"],
+    ans: 1,
+    ok: "正解です！🎉 SNSは「Social Networking Service」の略。人と人がつながるサービスです。",
+    ng: "惜しい！SはSocial（社会的な）の略です。SNSは「Social Networking Service」と言います。"
+  },
+  {
+    q: "Instagramはどんな人たちが多く使っているSNSですか？",
+    choices: ["文章を読むのが好きな人", "写真・動画を楽しみたい人", "ニュースを読みたい人", "ゲームをしたい人"],
+    ans: 1,
+    ok: "大正解！📸 Instagramは写真・動画中心のSNSです。料理・旅・趣味の写真を投稿する方が多いです。",
+    ng: "Instagramは写真・動画が中心のSNSです。きれいな写真を投稿したり、眺めたりして楽しみます。"
+  },
+  {
+    q: "LINEで「既読」がつくのはどんなときですか？",
+    choices: ["メッセージを送ったとき", "相手がメッセージを開いて読んだとき", "スタンプを送ったとき", "電話をかけたとき"],
+    ans: 1,
+    ok: "正解！📱 「既読」は相手がトークを開いたときにつきます。「読んでくれたんだな」とわかる便利な機能です。",
+    ng: "「既読」は相手がトークを開いて読んだときにつきます。送った側には、読まれたかどうかわかります。"
+  },
+  {
+    q: "フォローするとどうなりますか？",
+    choices: ["相手のスマホにアラームが鳴る", "相手の投稿が自分のタイムラインに表示される", "相手に電話がかかる", "自動的にメッセージが送られる"],
+    ans: 1,
+    ok: "正解！👏 フォローすると、その人の投稿が自分の画面（タイムライン）に届くようになります。",
+    ng: "フォローすると、その人の投稿が自分の画面に表示されるようになります。まるで新聞の購読のようなイメージです。"
+  }
+];
+
+const q4Data = [
+  {
+    q: "知らない人から「個人情報を教えてください」とメッセージが来た。教えてもよい。",
+    ans: false,
+    ok: "○ 正解！そのとおりです。知らない人には絶対に教えないのが鉄則です✅",
+    ng: "× 正解は「教えてはいけない」です！知らない人への個人情報提供は危険です🛡️",
+    explain: "住所・電話番号・名前などは信頼できる人にしか教えないようにしましょう。"
+  },
+  {
+    q: "他人の写真をことわりなく自分のSNSに投稿してよい。",
+    ans: false,
+    ok: "○ 正解！他人の写真を無断で使うのは「著作権違反」になる場合があります🎉",
+    ng: "× 正解は「してはいけない」です！他人の写真の無断使用は著作権違反になることがあります。",
+    explain: "使いたいときは必ず許可を取りましょう。自分で撮った写真を使うのが一番安心です。"
+  },
+  {
+    q: "投稿する前に「これを見た知らない人がどう思うか」考えるとよい。",
+    ans: true,
+    ok: "○ 正解！投稿前に「第三者の目で見る」習慣がトラブル防止の第一歩です😊",
+    ng: "× 実は「考えたほうがよい」が正解です！投稿は世界中の人に見られる可能性があります。",
+    explain: "「家族に見せても恥ずかしくない内容かな？」と確認するだけで十分です。"
+  },
+  {
+    q: "パスワードは誕生日や電話番号など覚えやすいものにしてよい。",
+    ans: false,
+    ok: "○ 正解！誕生日や電話番号は推測されやすく危険です🎉",
+    ng: "× 正解は「してはいけない」です！誕生日や電話番号は簡単に推測されてしまいます。",
+    explain: "数字・英字・記号を混ぜた8文字以上のパスワードが安心です。メモ帳に書いて保管もOK。"
+  }
+];
+
+const diagQuestions = [
+  {
+    q: "自分の好きなことは何ですか？",
+    choices: [
+      { label: "🍽️ 料理・食べ歩き", val: "food" },
+      { label: "✈️ 旅行・お出かけ", val: "travel" },
+      { label: "🌱 趣味・手づくり", val: "hobby" },
+      { label: "📖 学び・情報収集", val: "info" }
+    ]
+  },
+  {
+    q: "SNSで一番やってみたいことは？",
+    choices: [
+      { label: "📸 きれいな写真を投稿したい", val: "photo" },
+      { label: "💬 友達・家族と気軽につながりたい", val: "connect" },
+      { label: "📝 日々の出来事を記録したい", val: "diary" },
+      { label: "🎥 動画を楽しみたい", val: "video" }
+    ]
+  },
+  {
+    q: "投稿の頻度はどのくらいが理想ですか？",
+    choices: [
+      { label: "📅 毎日でも投稿したい", val: "daily" },
+      { label: "📆 週に2〜3回くらい", val: "weekly" },
+      { label: "🗓️ 月に数回でいい", val: "monthly" },
+      { label: "🔍 まずは見るだけでいい", val: "view" }
+    ]
+  }
+];
+
+const diagResults = {
+  food: { emoji: "🍽️", type: "グルメ発信タイプ", desc: "料理や食べ歩きの情報発信が向いています！日常の一食一食が素敵なコンテンツになりますよ。", sns: ["Instagram", "Facebook"], tip: "💡 まずは今日の昼ごはんを写真に撮って投稿してみましょう！" },
+  travel: { emoji: "✈️", type: "旅行発信タイプ", desc: "おでかけや風景の写真が得意な方です！地域の魅力を発信してみましょう。", sns: ["Instagram", "Facebook"], tip: "💡 近所のお気に入りの場所から発信してみましょう！" },
+  hobby: { emoji: "🎨", type: "趣味クリエイタータイプ", desc: "手づくりや趣味の作品を見せるのにぴったり！ファンができるかもしれません。", sns: ["Instagram", "X（Twitter）"], tip: "💡 作品の「制作中」と「完成後」を並べて投稿するのがおすすめです！" },
+  info: { emoji: "📖", type: "情報発信タイプ", desc: "知識や経験をシェアするのが向いています。文章が得意な方はブログとの組み合わせも◎", sns: ["X（Twitter）", "Facebook", "note"], tip: "💡 まずはX（旧Twitter）で短い一言から始めてみましょう！" },
+  connect: { emoji: "💬", type: "つながり大切タイプ", desc: "家族や友達との近況報告にSNSを使うのがおすすめ。LINEとの組み合わせも最強です。", sns: ["Facebook", "LINE"], tip: "💡 Facebookは実名制で、リアルな知人とつながりやすいSNSです！" },
+  view: { emoji: "👀", type: "まずは見るだけタイプ", desc: "それで全然OKです！見ているうちに自然に投稿したくなりますよ。", sns: ["Instagram", "YouTube"], tip: "💡 まずは好きな料理・旅行・趣味のアカウントをフォローするだけで十分！" }
+};
+
+// ======== 状態 ========
+let currentStage = 0;
+let q1Idx = 0, q4Idx = 0;
+let q1Score = 0, q4Score = 0;
+let diagAnswers = [];
+let diagStep = 0;
+let stagesDone = {};
+
+// ======== ウェルカム ========
+function startApp() {
+  showPage('page-1');
+  currentStage = 1;
+  document.getElementById('stageBar').style.display = 'flex';
+  updateDots();
+  initQ1();
+}
+
+function resetApp() {
+  q1Idx = 0; q4Idx = 0; q1Score = 0; q4Score = 0;
+  diagAnswers = []; diagStep = 0; stagesDone = {};
+  currentStage = 0;
+  document.getElementById('stageBar').style.display = 'none';
+  showPage('page-welcome');
+  ['q1-clear','q2-clear','q4-clear','diag-result'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.classList.remove('show'); }
+  });
+}
+
+// ======== ページ切替 ========
+function showPage(id) {
+  ['page-welcome','page-1','page-2','page-3','page-4','page-5','page-goal'].forEach(p => {
+    const el = document.getElementById(p);
+    if (el) el.classList.add('hidden');
+  });
+  const target = document.getElementById(id);
+  if (target) { target.classList.remove('hidden'); target.classList.add('pop'); }
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function goStage(n) {
+  if (n === 0) { showPage('page-welcome'); document.getElementById('stageBar').style.display = 'none'; return; }
+  currentStage = n;
+  updateDots();
+  if (n === 1) { showPage('page-1'); initQ1(); }
+  else if (n === 2) { showPage('page-2'); }
+  else if (n === 3) { showPage('page-3'); }
+  else if (n === 4) { showPage('page-4'); initQ4(); }
+  else if (n === 5) { showPage('page-5'); initDiag(); }
+}
+
+function updateDots() {
+  for (let i = 1; i <= 5; i++) {
+    const d = document.getElementById('dot' + i);
+    if (!d) continue;
+    d.classList.remove('active', 'done');
+    if (stagesDone[i]) d.classList.add('done');
+    else if (i === currentStage) d.classList.add('active');
+  }
+}
+
+// ======== STEP1 クイズ ========
+function initQ1() {
+  q1Idx = 0; q1Score = 0;
+  document.getElementById('q1-clear').classList.remove('show');
+  renderStars('q1-stars', q1Data.length);
+  renderQ1();
+}
+
+function renderQ1() {
+  const d = q1Data[q1Idx];
+  document.getElementById('q1-counter').textContent = `問題 ${q1Idx + 1} / ${q1Data.length}`;
+  const html = `
+    <div class="quiz-q pop">${d.q}</div>
+    <div class="quiz-options">
+      ${d.choices.map((c, i) => `<button class="quiz-btn" onclick="answerQ1(${i})">${c}</button>`).join('')}
+    </div>
+    <div class="quiz-result" id="q1-result"></div>
+  `;
+  document.getElementById('q1-area').innerHTML = html;
+}
+
+function answerQ1(idx) {
+  const d = q1Data[q1Idx];
+  const btns = document.querySelectorAll('.quiz-btn');
+  btns.forEach(b => b.setAttribute('disabled', true));
+  const result = document.getElementById('q1-result');
+  if (idx === d.ans) {
+    btns[idx].classList.add('correct');
+    result.textContent = '⭕ ' + d.ok;
+    result.className = 'quiz-result show ok pop';
+    litStar('q1-stars', q1Score);
+    q1Score++;
+  } else {
+    btns[idx].classList.add('wrong');
+    btns[d.ans].classList.add('correct');
+    result.textContent = '❌ ' + d.ng;
+    result.className = 'quiz-result show ng shake';
+  }
+  q1Idx++;
+  setTimeout(() => {
+    if (q1Idx < q1Data.length) { renderQ1(); }
+    else {
+      document.getElementById('q1-area').innerHTML = '';
+      document.getElementById('q1-counter').textContent = '';
+      stagesDone[1] = true; updateDots();
+      document.getElementById('q1-clear').classList.add('show','pop');
+    }
+  }, 2200);
+}
+
+// ======== STEP4 ○×クイズ ========
+function initQ4() {
+  q4Idx = 0; q4Score = 0;
+  document.getElementById('q4-clear').classList.remove('show');
+  renderStars('q4-stars', q4Data.length);
+  renderQ4();
+}
+
+function renderQ4() {
+  const d = q4Data[q4Idx];
+  document.getElementById('q4-counter').textContent = `問題 ${q4Idx + 1} / ${q4Data.length}`;
+  const html = `
+    <div class="manner-q pop">${d.q}</div>
+    <div class="ox-btns">
+      <button class="ox-btn o" onclick="answerQ4(true)">○</button>
+      <button class="ox-btn x" onclick="answerQ4(false)">✕</button>
+    </div>
+    <div class="quiz-result" id="q4-result" style="margin-top:16px"></div>
+  `;
+  document.getElementById('q4-area').innerHTML = html;
+}
+
+function answerQ4(val) {
+  const d = q4Data[q4Idx];
+  document.querySelectorAll('.ox-btn').forEach(b => b.setAttribute('disabled', true));
+  const result = document.getElementById('q4-result');
+  const correct = val === d.ans;
+  if (correct) {
+    result.textContent = d.ok + '\n' + d.explain;
+    result.className = 'quiz-result show ok pop';
+    litStar('q4-stars', q4Score);
+    q4Score++;
+  } else {
+    result.textContent = d.ng + '\n' + d.explain;
+    result.className = 'quiz-result show ng shake';
+  }
+  q4Idx++;
+  setTimeout(() => {
+    if (q4Idx < q4Data.length) { renderQ4(); }
+    else {
+      document.getElementById('q4-area').innerHTML = '';
+      document.getElementById('q4-counter').textContent = '';
+      stagesDone[4] = true; updateDots();
+      document.getElementById('q4-clear').classList.add('show','pop');
+    }
+  }, 2800);
+}
+
+// ======== 星 ========
+function renderStars(containerId, n) {
+  const c = document.getElementById(containerId);
+  c.innerHTML = Array.from({length: n}, (_, i) => `<span class="score-star" id="${containerId}-s${i}">⭐</span>`).join('');
+}
+function litStar(containerId, idx) {
+  const s = document.getElementById(containerId + '-s' + idx);
+  if (s) { s.classList.add('lit'); }
+}
+
+// ======== STEP2 投稿ジェネレーター ========
+const templates = {
+  food: {
+    fields: [
+      { label: "🍽️ 食べた料理の名前は？", placeholder: "例：天ぷら蕎麦、カレーライス" },
+      { label: "📍 どこで食べましたか？", placeholder: "例：近所の蕎麦屋、自宅" },
+      { label: "😊 一言感想", placeholder: "例：やさしい味で、心がほっこり" }
+    ],
+    make: (v) => `今日のランチは「${v[0]}」を食べました🍽️\n\n場所は${v[1]}。\n\n${v[2]}しました😊\n\n#グルメ #おいしいもの #日常の幸せ`
+  },
+  walk: {
+    fields: [
+      { label: "📍 どこへ行きましたか？", placeholder: "例：近所の公園、商店街" },
+      { label: "🌿 そこで見たものや感じたことは？", placeholder: "例：桜がきれいに咲いていた" },
+      { label: "💬 一言メッセージ", placeholder: "例：春の風がとても気持ちよかった" }
+    ],
+    make: (v) => `今日は${v[0]}へ散歩に行ってきました🌿\n\n${v[1]}。\n\n${v[2]}です☀️\n\n#おさんぽ #日常 #季節を感じる`
+  },
+  hobby: {
+    fields: [
+      { label: "🎨 趣味・活動の名前は？", placeholder: "例：編み物、家庭菜園、水彩画" },
+      { label: "📝 今日やったこと", placeholder: "例：スカーフを一枚完成させた" },
+      { label: "😊 感想・ひとこと", placeholder: "例：夢中になって2時間が経っていた" }
+    ],
+    make: (v) => `趣味の${v[0]}の時間✨\n\n${v[1]}。\n\n${v[2]}です😊\n好きなことって最高ですね！\n\n#趣味 #${v[0]} #マイペース`
+  },
+  season: {
+    fields: [
+      { label: "🌸 今の季節・天気は？", placeholder: "例：春の陽気、梅雨の晴れ間" },
+      { label: "🌿 今日気づいたこと", placeholder: "例：庭のつつじが咲き始めた" },
+      { label: "💬 読んでいる人へひとこと", placeholder: "例：皆さんも素敵な一日を" }
+    ],
+    make: (v) => `${v[0]}の今日☀️\n\n${v[1]}に気がつきました🌸\n\n${v[2]}！\n\n#季節 #日常のきれい #自然`
+  },
+  greeting: {
+    fields: [
+      { label: "☀️ 今日の天気・気分は？", placeholder: "例：晴れ！気分爽快" },
+      { label: "🌿 今日やりたいことは？", placeholder: "例：読書、庭の手入れ、買い物" },
+      { label: "💬 フォロワーへひとこと", placeholder: "例：今日も元気に過ごしましょう" }
+    ],
+    make: (v) => `おはようございます☀️\n\n今日は${v[0]}です！\n\n今日は${v[1]}をしようと思っています🌿\n\n${v[2]}！\n\n#朝のあいさつ #今日もよろしく`
+  }
+};
+
+function updateTemplate() {
+  const theme = document.getElementById('gen-theme').value;
+  const fieldsDiv = document.getElementById('gen-fields');
+  const makeBtn = document.getElementById('gen-make-btn');
+  document.getElementById('gen-output').classList.remove('show');
+  document.getElementById('copy-notice').classList.remove('show');
+  document.getElementById('gen-copy-btn').style.display = 'none';
+  document.getElementById('q2-clear').classList.remove('show');
+
+  if (!theme) { fieldsDiv.innerHTML = ''; makeBtn.style.display = 'none'; return; }
+
+  const t = templates[theme];
+  fieldsDiv.innerHTML = t.fields.map((f, i) => `
+    <div class="gen-label">${f.label}</div>
+    <input class="gen-input" id="gen-f${i}" type="text" placeholder="${f.placeholder}" maxlength="30">
+  `).join('');
+  makeBtn.style.display = 'block';
+}
+
+function generatePost() {
+  const theme = document.getElementById('gen-theme').value;
+  if (!theme) { alert('テーマを選んでください！'); return; }
+  const t = templates[theme];
+  const vals = t.fields.map((_, i) => {
+    const v = document.getElementById('gen-f' + i).value.trim();
+    return v || t.fields[i].placeholder;
+  });
+  const text = t.make(vals);
+  const out = document.getElementById('gen-output');
+  out.textContent = text;
+  out.classList.add('show', 'pop');
+  document.getElementById('copy-notice').classList.add('show');
+  document.getElementById('gen-copy-btn').style.display = 'block';
+  stagesDone[2] = true; updateDots();
+  setTimeout(() => {
+    document.getElementById('q2-clear').classList.add('show','pop');
+  }, 800);
+}
+
+function copyPost() {
+  const text = document.getElementById('gen-output').textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => {
+      document.getElementById('gen-copy-btn').textContent = '✅ コピーしました！';
+      setTimeout(() => { document.getElementById('gen-copy-btn').textContent = '📋 コピーする'; }, 2000);
+    });
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    document.getElementById('gen-copy-btn').textContent = '✅ コピーしました！';
+    setTimeout(() => { document.getElementById('gen-copy-btn').textContent = '📋 コピーする'; }, 2000);
+  }
+}
+
+// ======== STEP3 クリア ========
+function clearStage(n) {
+  stagesDone[n] = true; updateDots();
+  goStage(n + 1);
+}
+
+// ======== STEP5 診断 ========
+function initDiag() {
+  diagStep = 0; diagAnswers = [];
+  document.getElementById('diag-result').classList.remove('show');
+  renderDiag();
+}
+
+function renderDiag() {
+  if (diagStep >= diagQuestions.length) {
+    showDiagResult(); return;
+  }
+  const q = diagQuestions[diagStep];
+  const html = `
+    <div class="diag-q pop">Q${diagStep + 1}. ${q.q}</div>
+    <div class="diag-options">
+      ${q.choices.map((c, i) => `<button class="diag-btn" onclick="answerDiag(${i}, '${c.val}')">${c.label}</button>`).join('')}
+    </div>
+  `;
+  document.getElementById('diag-area').innerHTML = html;
+}
+
+function answerDiag(idx, val) {
+  const btns = document.querySelectorAll('.diag-btn');
+  btns[idx].classList.add('selected');
+  diagAnswers.push(val);
+  diagStep++;
+  setTimeout(() => { renderDiag(); }, 400);
+}
+
+function showDiagResult() {
+  document.getElementById('diag-area').innerHTML = '';
+  const key = diagAnswers[0] || 'food';
+  const r = diagResults[key] || diagResults['food'];
+  document.getElementById('diag-result-emoji').textContent = r.emoji;
+  document.getElementById('diag-result-type').textContent = r.type;
+  document.getElementById('diag-result-desc').textContent = r.desc;
+  document.getElementById('diag-result-sns').innerHTML = r.sns.map(s => `<div class="sns-chip">${s}</div>`).join('');
+  document.getElementById('diag-result-tip').textContent = r.tip;
+  stagesDone[5] = true; updateDots();
+  document.getElementById('diag-result').classList.add('show','pop');
+}
+
+function showFinal() {
+  showPage('page-goal');
+  currentStage = 0;
+  updateDots();
+}
+</script>
+</body>
+</html>
